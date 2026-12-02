@@ -15,15 +15,9 @@
   "license": "MIT",
   "commands": [
     {
-      "name": "search-secrets",
-      "title": "Search Secrets",
-      "description": "Search and copy grouped secrets",
-      "mode": "view"
-    },
-    {
-      "name": "new-group",
-      "title": "New Group",
-      "description": "Create a group of secrets",
+      "name": "secrets",
+      "title": "Secrets",
+      "description": "Search, copy and add secrets",
       "mode": "view"
     },
     {

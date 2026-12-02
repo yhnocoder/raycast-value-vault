@@ -1,17 +1,18 @@
 import { execFile } from "node:child_process";
 
 const SECURITY = "/usr/bin/security";
-const PREFIX = "dev-secrets/";
+const ROOT = "dev-secrets";
+const PREFIX = `${ROOT}/`;
 const SENSITIVE_KIND = "dev secret";
 const PLAIN_KIND = "dev config";
 const NOT_FOUND_EXIT_CODE = 44;
 
 export class SecretNotFoundError extends Error {
   constructor(
-    readonly group: string,
-    readonly field: string,
+    readonly group: string | undefined,
+    readonly key: string,
   ) {
-    super(`${group}/${field} not found`);
+    super(`${group ? `${group}/` : ""}${key} not found`);
     this.name = "SecretNotFoundError";
   }
 }
@@ -34,7 +35,7 @@ function isNotFound(error: unknown): boolean {
   return (error as { code?: unknown })?.code === NOT_FOUND_EXIT_CODE;
 }
 
-const service = (group: string) => `${PREFIX}${group}`;
+const service = (group: string | undefined) => (group ? `${PREFIX}${group}` : ROOT);
 
 function parsePasswordLine(stderr: string): string {
   const line = stderr.split("\n").find((l) => l.startsWith("password: "));
@@ -55,25 +56,25 @@ function parsePasswordLine(stderr: string): string {
   throw new Error("Unexpected output from security");
 }
 
-export async function getSecret(group: string, field: string): Promise<string> {
+export async function getSecret(group: string | undefined, key: string): Promise<string> {
   try {
-    const { stderr } = await run(["find-generic-password", "-s", service(group), "-a", field, "-g"]);
+    const { stderr } = await run(["find-generic-password", "-s", service(group), "-a", key, "-g"]);
     return parsePasswordLine(stderr);
   } catch (error) {
     if (isNotFound(error)) {
-      throw new SecretNotFoundError(group, field);
+      throw new SecretNotFoundError(group, key);
     }
     throw error;
   }
 }
 
-export async function setSecret(group: string, field: string, value: string, plain = false): Promise<void> {
+export async function setSecret(group: string | undefined, key: string, value: string, plain = false): Promise<void> {
   await run([
     "add-generic-password",
     "-s",
     service(group),
     "-a",
-    field,
+    key,
     "-w",
     value,
     "-D",
@@ -82,9 +83,9 @@ export async function setSecret(group: string, field: string, value: string, pla
   ]);
 }
 
-export async function deleteSecret(group: string, field: string): Promise<void> {
+export async function deleteSecret(group: string | undefined, key: string): Promise<void> {
   try {
-    await run(["delete-generic-password", "-s", service(group), "-a", field]);
+    await run(["delete-generic-password", "-s", service(group), "-a", key]);
   } catch (error) {
     if (!isNotFound(error)) {
       throw error;
@@ -92,7 +93,7 @@ export async function deleteSecret(group: string, field: string): Promise<void> 
   }
 }
 
-export type KeychainItem = { group: string; field: string; plain: boolean };
+export type KeychainItem = { group?: string; key: string; plain: boolean };
 
 function readAttribute(block: string, name: string): string | undefined {
   const match = block.match(new RegExp(`^\\s*"${name}"<blob>="(.*)"\\s*$`, "m"));
@@ -109,16 +110,16 @@ export async function listItems(): Promise<KeychainItem[]> {
     }
     const svce = readAttribute(block, "svce");
     const acct = readAttribute(block, "acct");
-    if (!svce || !acct || !svce.startsWith(PREFIX)) {
+    if (!svce || !acct || (svce !== ROOT && !svce.startsWith(PREFIX))) {
       continue;
     }
-    const group = svce.slice(PREFIX.length);
-    const key = `${group}\u0000${acct}`;
-    if (!group || seen.has(key)) {
+    const group = svce === ROOT ? undefined : svce.slice(PREFIX.length);
+    const id = `${svce}\u0000${acct}`;
+    if (group === "" || seen.has(id)) {
       continue;
     }
-    seen.add(key);
-    items.push({ group, field: acct, plain: readAttribute(block, "desc") === PLAIN_KIND });
+    seen.add(id);
+    items.push({ group, key: acct, plain: readAttribute(block, "desc") === PLAIN_KIND });
   }
   return items;
 }

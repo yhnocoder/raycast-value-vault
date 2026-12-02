@@ -1,4 +1,4 @@
-import { FIELD_NAME_PATTERN } from "./index-store";
+import { KEY_PATTERN } from "./index-store";
 
 export type Pair = { name: string; value: string };
 
@@ -111,12 +111,12 @@ function parseJson(text: string): Pair[] {
 function normalize(pairs: Pair[]): Pair[] {
   const seen = new Set<string>();
   return pairs.map((pair) => {
-    if (!FIELD_NAME_PATTERN.test(pair.name)) {
-      throw new ImportError(`Invalid field name: ${pair.name}`);
+    if (!KEY_PATTERN.test(pair.name)) {
+      throw new ImportError(`Invalid key: ${pair.name}`);
     }
     const name = pair.name.toLowerCase();
     if (seen.has(name)) {
-      throw new ImportError(`Duplicate field: ${name}`);
+      throw new ImportError(`Duplicate key: ${name}`);
     }
     if (/[\r\n]/.test(pair.value)) {
       throw new ImportError(`Multi-line value: ${name}`);
