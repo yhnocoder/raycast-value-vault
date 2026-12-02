@@ -21,6 +21,12 @@
       "mode": "view"
     },
     {
+      "name": "new-group",
+      "title": "New Group",
+      "description": "Create a group of secrets",
+      "mode": "view"
+    },
+    {
       "name": "rebuild-index",
       "title": "Rebuild Index",
       "description": "Rebuild the index from the Keychain",
