@@ -1,0 +1,48 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "value-vault",
+  "title": "Value Vault",
+  "description": "Grouped secrets stored in the macOS Keychain",
+  "icon": "icon.png",
+  "author": "yhnocoder",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Developer Tools",
+    "Security"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "secrets",
+      "title": "Secrets",
+      "description": "Search, copy and add secrets",
+      "mode": "view"
+    },
+    {
+      "name": "rebuild-index",
+      "title": "Rebuild Index",
+      "description": "Rebuild the index from the Keychain",
+      "mode": "no-view"
+    }
+  ],
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix"
+  },
+  "dependencies": {
+    "@raycast/api": "^2.14.1",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3"
+  }
+}
